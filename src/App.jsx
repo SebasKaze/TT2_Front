@@ -1,161 +1,94 @@
-import { useState, useEffect } from "react";
-import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
-import { jwtDecode } from "jwt-decode";
-import axios from "axios";
-import NavBar from "./components/Navbar";
-import Login from "./components/Login";
-import Home from "./components/Home";
-const backConection = import.meta.env.VITE_BACK_URL;
+import { BrowserRouter, Routes, Route } from "react-router-dom"
+
+import Layout from "./layout/Layout"
+import Home from "./pages/Home"
+import Dashboard from "./pages/Dashboard"
+
+//IMPORTS PAGINAS
+//Pedimentos
+import Pedimento from "./pages/Anexo/Pedimento/Pedimentos"
+//import PedimentoVer from "./pages/Anexo/Pedimento/PedimentoVer"
+//import PedimentoEditar from "./pages/Anexo/Pedimento/PedimentoEditar"
+
+//Procesos
+import EntradaMercancia from "./pages/Anexo/Procesos/EntradaMercancia"
+import SalidaMercancia from "./pages/Anexo/Procesos/SalidaMercancia"
+import Saldo from "./pages/Anexo/Procesos/Saldos"
+import MaterialUtilizado from "./pages/Anexo/Procesos/MaterialesUtilizados"
+import MaterialesUtilizadosCP from "./pages/Anexo/Procesos/MaterialUtilizadoCP"
+
+//Catalogos
+import Productos from "./pages/Anexo/Catalogos/Productos"
+import Materiales from "./pages/Anexo/Catalogos/Materiales"
+import Productos_Carga from "./pages/Anexo/Catalogos/Productos_Carga"
+import Materiales_Carga from "./pages/Anexo/Catalogos/Materiales_Carga"
+
+//Carga Manual
+import CargaManual from "./pages/Anexo/CargaDatos/CargaManual/CManualForm"
+import CargaMasiva from "./pages/Anexo/CargaDatos/CargaMasiva/CargaMasiva"
+
+//Empresa
+import DatosGenerales from "./pages/Anexo/DatosUsuario/DatosGenerales"
+import Domicilios from "./pages/Anexo/DatosUsuario/Domicilios"
+import RegistroEmpresa from "./pages/Anexo/DatosUsuario/Registro"
+
+//Activo Fijo
+import ActivoFijo from "./pages/Anexo/ActivoFijo/ActivoFijo"
+import ActivoFijoCrear from "./pages/Anexo/ActivoFijo/CrearActivo"
+
+
+
+
+
 
 function App() {
-    const [isAuthenticated, setIsAuthenticated] = useState(false);
-    const [userData, setUserData] = useState(null);
-    const [selectedCompany, setSelectedCompany] = useState(localStorage.getItem("selectedEmpresa") || "");
-    const [selectedAddress, setSelectedAddress] = useState(localStorage.getItem("selectedDomicilio") || "");
-    const [socket, setSocket] = useState(null);
-    const getStoredToken = () => localStorage.getItem("token");
-    const decodeToken = (token) => {
-        try {
-            const decoded = jwtDecode(token);
-            const now = Date.now() / 1000;
-            if (decoded.exp < now) {
-                localStorage.removeItem("token");
-                localStorage.removeItem("userData");
-                return null;
-            }
 
-            return {
-                id_usuario: decoded.id_usuario,
-                id_empresa: decoded.id_empresa,
-                nombre_usuario: decoded.nombre_usuario,
-                nombre_empresa: decoded.nombre_empresa,
-                tipo_de_cuenta: decoded.tipo_de_cuenta
-            };
-        } catch (error) {
-            console.error("Error al decodificar el token:", error);
-            return null;
-        }
-    };
+  return (
+    <BrowserRouter>
+      <Layout>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/dashboard" element={<Dashboard />}/>
 
-    const connectWebSocket = (userId) => {
-        const ws = new WebSocket("ws://localhost:4000");
 
-        ws.onopen = () => {
-            console.log("✅ WebSocket conectado");
-            ws.send(JSON.stringify({ userId }));
-        };
 
-        ws.onmessage = (event) => {
-            const data = JSON.parse(event.data);
-            if (data.type === "logout") {
-                alert(data.reason);
-                handleLogout(); // Forzar logout si el servidor lo indica
-            }
-        };
 
-        ws.onerror = (error) => {
-            console.error("❌ Error WebSocket:", error);
-        };
+          {/* Pedimentos */}
+          <Route path="/pedimento" element={<Pedimento/>}/>
 
-        ws.onclose = () => {
-            console.warn("🔴 WebSocket cerrado");
-        };
 
-        setSocket(ws);
-    };
-    useEffect(() => {
-        const token = getStoredToken();
-        if (token) {
-            const user = decodeToken(token);
-            if (user) {
-                setIsAuthenticated(true);
-                setUserData(user);
-                localStorage.setItem("userData", JSON.stringify(user));
-                setSelectedCompany(user.id_empresa);
-                setSelectedAddress(localStorage.getItem("selectedDomicilio") || "");
-                connectWebSocket(user.id_usuario);
-            }
-        }
-    }, []);
+          {/* Catalogos */}
+          <Route path="/productos" element={<Productos />}/>
+          <Route path="/materiales" element={<Materiales />}/>
+          <Route path="/productos_carga" element={<Productos_Carga />}/>
+          <Route path="/materiales_carga" element={<Materiales_Carga />}/>
+          
+          {/* Procesos */}
+          <Route path="/entrada_mercancia" element={<EntradaMercancia />}/>
+          <Route path="/salida_mercancia" element={<SalidaMercancia />}/>
+          <Route path="/saldo" element={<Saldo />}/>
+          <Route path="/materiales_utilizados" element={<MaterialUtilizado />}/>
+          <Route path="/materiales_utilizadoscp" element={<MaterialesUtilizadosCP />}/>
 
-    //  Maneja el inicio de sesión
-    const handleLogin = async (credentials) => {
-        try {
-            const response = await axios.post(`${backConection}/login`, credentials);
+          {/* Activo Fijo */}
+          <Route path="/activofijo" element={<ActivoFijo />}/>
+          <Route path="/activofijocrear" element={<ActivoFijoCrear />}/>
 
-            if (response.status === 200 && response.data.token) {
-                localStorage.setItem("token", response.data.token);
-                const user = decodeToken(response.data.token);
-                if (user) {
-                    setIsAuthenticated(true);
-                    setUserData(user);
-                    localStorage.setItem("userData", JSON.stringify(user));
-                    setSelectedCompany(user.id_empresa);
-                    setSelectedAddress(localStorage.getItem("selectedDomicilio") || "");
-                    connectWebSocket(user.id_usuario);
-                }
-            }
-        } catch (error) {
-            console.error("Error en la autenticación:", error);
-            alert("Error en la autenticación.");
-        }
-    };
+          {/* Cargas */}
+          <Route path="/carga_manual" element={<CargaManual />}/>
+          <Route path="/carga_masiva" element={<CargaMasiva />}/>
 
-    // Maneja el cierre de sesión
-    const handleLogout = () => {
-        localStorage.removeItem("token");
-        localStorage.removeItem("userData");
-        localStorage.removeItem("selectedEmpresa");
-        localStorage.removeItem("selectedDomicilio");
-        setIsAuthenticated(false);
-        setUserData(null);
-        setSelectedCompany("");
-        setSelectedAddress("");
-        
-        if (socket) {
-            socket.close();
-            setSocket(null);
-        }
-    };
-    const handleCompanyChange = (newCompanyId) => {
-        setSelectedCompany(newCompanyId);
-        localStorage.setItem("selectedEmpresa", newCompanyId);
-    };
-    const handleAddressChange = (newAddressId) => {
-        setSelectedAddress(newAddressId);
-        localStorage.setItem("selectedDomicilio", newAddressId);
-    };
+          {/* Datos Generales */}
+          <Route path="/datos_generales" element={<DatosGenerales />}/>
+          <Route path="/domicilios" element={<Domicilios />}/>
+          <Route path="/registrar_empresa" element={<RegistroEmpresa />}/>
 
-    return (
-        <Router>
-            {isAuthenticated && <NavBar 
-                userData={userData} 
-                onLogout={handleLogout} 
-                selectedCompany={selectedCompany}
-                onCompanyChange={handleCompanyChange} 
-                selectedAddress={selectedAddress} 
-                onAddressChange={handleAddressChange} 
-            />}
-            <div style={{ paddingTop: "60px" }}>
-                <Routes>
-                    <Route path="/login" element={!isAuthenticated ? <Login onLogin={handleLogin} /> : <Navigate to="/" />} />
-                    <Route 
-                        path="/*" 
-                        element={
-                            isAuthenticated ? (
-                                <Home 
-                                    userData={userData} 
-                                    selectedCompany={selectedCompany} 
-                                    selectedAddress={selectedAddress}
-                                    key={selectedCompany}
-                                />
-                            ) : <Navigate to="/login" />
-                        } 
-                    />
-                </Routes>
-            </div>
-        </Router>
-    );
+
+
+
+        </Routes>
+      </Layout>
+    </BrowserRouter>
+  )
 }
-
-export default App;
+export default App
