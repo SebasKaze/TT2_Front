@@ -54,7 +54,7 @@ function Saldos() {
     };
 
     return (
-        <div className="main-container">
+        <div className="max-w-6xl mx-auto bg-gray-100 p-5 rounded-xl">
             <h2 className="text-3xl font-bold text-gray-900 mb-6 p-6">Saldo</h2>
             {/* Botón para abrir el modal */}
             <div className="flex gap-4 mb-4">
@@ -72,8 +72,8 @@ function Saldos() {
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="border  p-2 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
             />
+            {/* DATOS */}
             <div className="border border-gray-300 shadow-lg bg-white">
-                
                 <table className="w-full">
                     <thead className="bg-gray-200">
                         <tr>
@@ -93,7 +93,7 @@ function Saldos() {
                     </tbody>
                 </table>
             </div>
-
+            {/* PAGINACION */}
             <div className="flex justify-center mt-4 gap-2">
                 {Array.from({ length: totalPages }, (_, index) => (
                     <button
@@ -108,7 +108,7 @@ function Saldos() {
 
             {/* MODAL */}
             {modalReporte && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
+                <div className="fixed inset-0 bg-black/70 flex justify-center items-center">
                     <div className="bg-white p-6 rounded-lg shadow-lg w-96">
                         <h2 className="text-xl font-semibold mb-4">Generar Reporte</h2>
 

@@ -1,33 +1,62 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { FaEye } from "react-icons/fa6";
 
 export default function Pedimento() {
-    const backConection = import.meta.env.VITE_BACK_URL;
-    const [data, setActivos] = useState([]);
+
+    // ---------------------------
+    // 🔹 DATOS DE EJEMPLO
+    // ---------------------------
+    const mockPedimentos = [
+        {
+            no_pedimento: "23  16  3456  0001234",
+            clave_ped: "A1",
+            fecha_en: "2026-02-15"
+        },
+        {
+            no_pedimento: "23  16  3456  0005678",
+            clave_ped: "V1",
+            fecha_en: "2026-02-20"
+        }
+    ];
+
+    const mockFracciones = {
+        "23  16  3456  0001234": [
+            { fraccion: "8471.30.01", cantidad_umt: 100 },
+            { fraccion: "8504.40.99", cantidad_umt: 50 }
+        ],
+        "23  16  3456  0005678": [
+            { fraccion: "3926.90.99", cantidad_umt: 200 }
+        ]
+    };
+
+    // ---------------------------
+    // 🔹 ESTADOS
+    // ---------------------------
+    const [data] = useState(mockPedimentos);
     const [isModalOpen, setModalOpen] = useState(false);
     const [modalOjo, setIsModalOjo] = useState(false);
-    const [modalData, setModalData] = useState(null);
+    const [modalData, setModalData] = useState([]);
     const [fechaInicio, setFechaInicio] = useState("");
     const [fechaFin, setFechaFin] = useState("");
-    const userData = JSON.parse(localStorage.getItem("userData")) || {};
-    const { id_empresa, id_domicilio } = userData; 
 
-    useEffect(() => {
-        if (id_empresa && id_domicilio) {
-            fetch(`${backConection}/api/procesos/emercancias?id_empresa=${id_empresa}&id_domicilio=${id_domicilio}`)
-                .then((response) => response.json())
-                .then((data) => setActivos(data))
-                .catch((error) => console.error("Error al obtener los datos:", error));
-        }
-    }, [id_empresa, id_domicilio]);
+    // ---------------------------
+    // 🔹 SIMULACIÓN DE FRACCIONES
+    // ---------------------------
+    const fetchFracciones = (pedimento) => {
+        const fracciones = mockFracciones[pedimento] || [];
+        setModalData(fracciones);
+        setIsModalOjo(true);
+    };
 
-    // Función para descargar reportes con el rango de fechas seleccionado
+    // ---------------------------
+    // 🔹 SIMULACIÓN DE REPORTES
+    // ---------------------------
     const descargarExcel = () => {
         if (!fechaInicio || !fechaFin) {
             alert("Por favor, selecciona un rango de fechas.");
             return;
         }
-        window.open(`${backConection}/api/procesos/reporte/emercanciasE?id_empresa=${id_empresa}&id_domicilio=${id_domicilio}&fechaInicio=${fechaInicio}&fechaFin=${fechaFin}`, "_blank");
+        alert("Aquí se descargaría el Excel 📊");
     };
 
     const descargarPDF = () => {
@@ -35,25 +64,17 @@ export default function Pedimento() {
             alert("Por favor, selecciona un rango de fechas.");
             return;
         }
-        window.open(`${backConection}/api/procesos/reporte/emercanciasP?id_empresa=${id_empresa}&id_domicilio=${id_domicilio}&fechaInicio=${fechaInicio}&fechaFin=${fechaFin}`, "_blank");
+        alert("Aquí se descargaría el PDF 📄");
     };
 
-    const fetchFracciones = async (pedimento) => {
-        try {
-            const response = await fetch(`${backConection}/api/procesos/emercancias/fracciones?no_pedimento=${pedimento}`);
-            const data = await response.json();
-            setModalData(data);
-            setIsModalOjo(true);
-        } catch (error) {
-            console.error("Error al obtener las fracciones:", error);
-        }
-    };
     return (
-        <div className=" max-w-6xl mx-auto flex rounded-xl justify-center items-center min-h-screen bg-gray-100">
-            <div className="w-full max-w-5xl p-4">
-                <h2 className="text-3xl font-bold text-gray-900 mb-6 p-6">Entrada de Mercancías</h2>
+        <div className="max-w-6xl mx-auto bg-gray-100 p-5 rounded-xl">
 
-                {/* Botón para abrir el modal */}
+            <div className="w-full max-w-5xl p-4">
+                <h2 className="text-3xl font-bold text-gray-900 mb-6 p-6">
+                    Entrada de Mercancías
+                </h2>
+
                 <div className="flex gap-4 mb-4">
                     <button 
                         onClick={() => setModalOpen(true)} 
@@ -63,14 +84,13 @@ export default function Pedimento() {
                     </button>
                 </div>
 
-                {/* Tabla de datos */}
-                <table className="w-full border border-gray-300 shadow-lg bg-white">
+                <table className="w-full border border-gray-200 shadow-lg bg-white">
                     <thead className="bg-gray-200">
                         <tr>
                             <th className="border p-2">Pedimento</th>
-                            <th className="border p-2">Clave de pedimento</th>
+                            <th className="border p-2">Clave</th>
                             <th className="border p-2">Fecha</th>
-                            <th className="border p-2"> </th>
+                            <th className="border p-2"></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -79,10 +99,11 @@ export default function Pedimento() {
                                 <td className="border p-2">{row.no_pedimento}</td>
                                 <td className="border p-2">{row.clave_ped}</td>
                                 <td className="border p-2">{row.fecha_en}</td>
-                                <td className="border p-2 flex justify-center gap-2">
-                                <button 
+                                <td className="border p-2 flex justify-center">
+                                    <button 
                                         className="text-blue-500 hover:text-blue-800"
-                                        onClick={() => fetchFracciones(row.no_pedimento)}>
+                                        onClick={() => fetchFracciones(row.no_pedimento)}
+                                    >
                                         <FaEye />
                                     </button>
                                 </td>
@@ -90,52 +111,57 @@ export default function Pedimento() {
                         ))}
                     </tbody>
                 </table>
-                {modalOjo && <Modal data={modalData} onClose={() => setIsModalOjo(false)} />}
+
+                {modalOjo && (
+                    <Modal 
+                        data={modalData} 
+                        onClose={() => setIsModalOjo(false)} 
+                    />
+                )}
             </div>
 
-            {/* MODAL */}
+            {/* MODAL REPORTE */}
             {isModalOpen && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
+                <div className="fixed inset-0 bg-black/70 flex justify-center items-center">
                     <div className="bg-white p-6 rounded-lg shadow-lg w-96">
-                        <h2 className="text-xl font-semibold mb-4">Generar Reporte</h2>
+                        <h2 className="text-xl font-semibold mb-4">
+                            Generar Reporte
+                        </h2>
 
-                        {/* Filtro de rango de fechas */}
-                        <label className="block text-gray-700">Fecha Inicio:</label>
+                        <label>Fecha Inicio:</label>
                         <input 
-                            type="date" 
-                            className="border p-2 w-full mt-2 rounded" 
+                            type="date"
+                            className="border p-2 w-full mt-2 rounded"
                             value={fechaInicio}
                             onChange={(e) => setFechaInicio(e.target.value)}
                         />
 
-                        <label className="block text-gray-700 mt-3">Fecha Fin:</label>
+                        <label className="block mt-3">Fecha Fin:</label>
                         <input 
-                            type="date" 
-                            className="border p-2 w-full mt-2 rounded" 
+                            type="date"
+                            className="border p-2 w-full mt-2 rounded"
                             value={fechaFin}
                             onChange={(e) => setFechaFin(e.target.value)}
                         />
 
-                        {/* Botones de exportación */}
                         <div className="flex gap-4 mt-4">
                             <button 
-                                onClick={descargarExcel} 
-                                className="px-4 py-2 bg-green-500 text-white rounded hover:bg-green-700 transition"
+                                onClick={descargarExcel}
+                                className="px-4 py-2 bg-green-500 text-white rounded hover:bg-green-700"
                             >
                                 Exportar Excel
                             </button>
                             <button 
-                                onClick={descargarPDF} 
-                                className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-700 transition"
+                                onClick={descargarPDF}
+                                className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-700"
                             >
                                 Exportar PDF
                             </button>
                         </div>
 
-                        {/* Botón para cerrar */}
                         <button 
-                            onClick={() => setModalOpen(false)} 
-                            className="mt-4 px-4 py-2 bg-gray-500 text-white rounded hover:bg-gray-700 transition w-full"
+                            onClick={() => setModalOpen(false)}
+                            className="mt-4 px-4 py-2 bg-gray-500 text-white rounded w-full"
                         >
                             Cerrar
                         </button>
@@ -144,13 +170,18 @@ export default function Pedimento() {
             )}
         </div>
     );
-    
 }
+
+
+// 🔹 MODAL FRACCIONES
 function Modal({ data, onClose }) {
     return (
-        <div className="fixed inset-0 bg-gray-900 bg-opacity-50 flex justify-center items-center">
+        <div className="fixed inset-0 bg-gray-900/70 flex justify-center items-center">
             <div className="bg-white p-6 rounded-lg shadow-lg w-96">
-                <h2 className="text-xl font-bold mb-4">Fracciones del Pedimento</h2>
+                <h2 className="text-xl font-bold mb-4">
+                    Fracciones del Pedimento
+                </h2>
+
                 <table className="w-full border border-gray-300">
                     <thead className="bg-gray-200">
                         <tr>
@@ -168,13 +199,16 @@ function Modal({ data, onClose }) {
                             ))
                         ) : (
                             <tr>
-                                <td colSpan="2" className="border p-2 text-center">No hay partidas para este pedimento</td>
+                                <td colSpan="2" className="border p-2 text-center">
+                                    No hay partidas
+                                </td>
                             </tr>
                         )}
                     </tbody>
                 </table>
+
                 <button 
-                    className="btn-crud"
+                    className="mt-4 px-4 py-2 bg-gray-500 text-white rounded w-full"
                     onClick={onClose}
                 >
                     Cerrar
@@ -183,4 +217,3 @@ function Modal({ data, onClose }) {
         </div>
     );
 }
-

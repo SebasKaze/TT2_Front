@@ -23,7 +23,7 @@ function ActivoFijo() {
     }, [id_empresa, id_domicilio]);
 
     return (
-        <div className="main-container">
+        <div className="max-w-6xl mx-auto bg-gray-100 p-5 rounded-xl">
 
             <h2 className="text-2xl font-bold mb-4">Activo Fijo</h2>
                 <div className="w-full p-6">

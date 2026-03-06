@@ -85,7 +85,7 @@ function Productos() {
     };
 
     return (
-        <div className="main-container">
+        <div className="max-w-6xl mx-auto bg-gray-100 p-5 rounded-xl">
             <div className="w-full">
                 {LimitadorBoton && (
                     <button className="btn-crud" onClick={handleNuevoMaterial}>

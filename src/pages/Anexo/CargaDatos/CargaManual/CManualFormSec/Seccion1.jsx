@@ -658,7 +658,7 @@ function Section1({ formData, setFormData,  sections , setSections, sections2, s
 
                             <div className="col-span-3 text-right">
                                 <button
-                                    className="btn-eliminar"
+                                    className="bg-red-300 hover:bg-red-400 text-white font-semibold py-2 px-6 rounded-lg shadow-md transition duration-300 ease-in-out transform hover:-translate-y-1"
                                     onClick={() => handleRemoveSection(section.id)}
                                 >
                                     Eliminar
@@ -668,7 +668,7 @@ function Section1({ formData, setFormData,  sections , setSections, sections2, s
                     ))}
                     <div className="mb-4 text-center">
                         <button
-                            className="btn-agregar"
+                            className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-lg shadow-md transition duration-300 ease-in-out transform hover:-translate-y-1"
                             onClick={handleAddSection}
                         >
                             Agregar 
